@@ -773,6 +773,24 @@ def test_link_betweenness():
     assert np.allclose(res, exp)
 
 
+def test_link_betweenness_ignores_direction():
+    # every link of this tree separates one node from the other three
+    edges = [(0, 1), (2, 1), (1, 3)]
+    res = Network(edge_list=edges, directed=True).link_betweenness()
+    exp = np.array([[0., 3., 0., 0.],
+                    [3., 0., 3., 3.],
+                    [0., 3., 0., 0.],
+                    [0., 3., 0., 0.]])
+    assert np.allclose(res, exp)
+
+    # reciprocal links count as one
+    net = Network(edge_list=edges + [(1, 0)], directed=True)
+    assert np.allclose(net.link_betweenness(), exp)
+
+    net = Network.SmallDirectedTestNetwork()
+    assert np.allclose(net.link_betweenness(), net.undirected_copy().link_betweenness())
+
+
 def test_edge_betweenness():
     res = Network.SmallTestNetwork().edge_betweenness()
     exp = np.array([[0., 0., 0., 3.5, 5.5, 5.],
