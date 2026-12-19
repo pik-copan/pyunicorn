@@ -2769,22 +2769,13 @@ class Network(Cached):
         :return: Entry [i,j] is the betweenness of the link between i and j,
                  or 0 if i is not linked to j.
         """
-        #  Calculate link betweenness
-        link_betweenness = self.graph.edge_betweenness()
-
-        #  Initialize
-        result, ecount = np.zeros((self.N, self.N)), 0
-
-        #  Get graph adjacency list
-        A_list = self.graph.get_adjlist()
+        #  Drop link directions, merging reciprocal links into one
+        graph = self.graph.as_undirected()
 
         #  Write link betweenness values to matrix
-        for i, Ai in enumerate(A_list):
-            for j in Ai:
-                #  Only visit links once
-                if i < j:
-                    result[i, j] = result[j, i] = link_betweenness[ecount]
-                    ecount += 1
+        result = np.zeros((self.N, self.N))
+        for (i, j), value in zip(graph.get_edgelist(), graph.edge_betweenness()):
+            result[i, j] = result[j, i] = value
         return result
 
     def edge_betweenness(self):
