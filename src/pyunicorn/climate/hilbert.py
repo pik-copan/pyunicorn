@@ -19,13 +19,15 @@ Provides classes for generating and analyzing complex climate networks.
 from typing import Tuple
 from collections.abc import Hashable
 
+from warnings import warn
+
 import numpy as np
 try:
     import scipy.signal
 except ImportError:
-    print("climate: Package scipy.signal could not be loaded. Some "
-          "functionality in class HilbertClimateNetwork might not be "
-          "available!")
+    warn("climate: The optional package scipy.signal could not be loaded. "
+         "Some functionality in class HilbertClimateNetwork is not available.",
+         stacklevel=2)
 
 from .climate_data import ClimateData
 from .climate_network import ClimateNetwork

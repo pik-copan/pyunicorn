@@ -17,6 +17,8 @@ Provides classes for analyzing spatially embedded complex networks, handling
 multivariate data and generating time series surrogates.
 """
 
+from warnings import warn
+
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -24,8 +26,8 @@ try:
     import cartopy.crs as ccrs
     import cartopy.feature as cf
 except ImportError:
-    print("climate: Package cartopy could not be loaded. Some functionality "
-          "in class MapPlot might not be available!")
+    warn("climate: The optional package cartopy could not be loaded. Some "
+         "functionality in class MapPlot is not available.", stacklevel=2)
 
 from ..core import Grid
 

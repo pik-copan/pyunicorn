@@ -16,13 +16,16 @@
 Provides class for horizontal two-dimensional spatio-temporal grid.
 """
 
+from warnings import warn
+
 import numpy as np
 # Import package to calculate points inside a polygon
 try:
     from matplotlib import path
 except ImportError:
-    print("An error occurred when importing matplotlib.path! "
-          "Some functionality in GeoGrid class might not be available.")
+    warn("pyunicorn: The optional package matplotlib could not be loaded. "
+         "Some functionality in class GeoGrid is not available.",
+         stacklevel=2)
 
 from ._ext.types import to_cy, FIELD
 from ._ext.numerics import _calculate_angular_distance
