@@ -170,11 +170,13 @@ class Network(Cached):
         self.silence_level: int = silence_level
         """higher -> less progress info"""
 
-        self._mut_A: int = 0
+        # Continue the counters if an existing network is set up again (e.g.
+        # with a new threshold). Restarting them would revive cached results.
+        self._mut_A: int = getattr(self, "_mut_A", 0)
         """mutation count tracking `self.adjcency`"""
-        self._mut_nw: int = 0
+        self._mut_nw: int = getattr(self, "_mut_nw", 0)
         """mutation count tracking `self.node_weights`"""
-        self._mut_la: int = 0
+        self._mut_la: int = getattr(self, "_mut_la", 0)
         """mutation count tracking `self.graph.es`"""
 
         self.N: int = 0
@@ -1297,7 +1299,7 @@ class Network(Cached):
     #  Degree related measures
     #
 
-    @Cached.method()
+    @Cached.method(attrs=("_mut_la",))
     def degree(self, link_attribute=None):
         """
         Return list of degrees.
@@ -1898,7 +1900,8 @@ class Network(Cached):
             return ((numerator/typical_weight**2 - 3.0*bilk - 1.0)
                     / (T - ksum/typical_weight - bilk + 2))
 
-    @Cached.method(name="the local cycle motif clustering coefficients")
+    @Cached.method(name="the local cycle motif clustering coefficients",
+                   attrs=("_mut_la",))
     def local_cyclemotif_clustering(self, link_attribute=None):
         """
         For each node, return the clustering coefficient with respect to the
@@ -1921,7 +1924,8 @@ class Network(Cached):
         T = self.indegree() * self.outdegree() - self.bildegree()
         return self._motif_clustering_helper(t_func, T, link_attribute=link_attribute)
 
-    @Cached.method(name="the local mid. motif clustering coefficients")
+    @Cached.method(name="the local mid. motif clustering coefficients",
+                   attrs=("_mut_la",))
     def local_midmotif_clustering(self, link_attribute=None):
         """
         For each node, return the clustering coefficient with respect to the
@@ -1944,7 +1948,8 @@ class Network(Cached):
         T = self.indegree() * self.outdegree() - self.bildegree()
         return self._motif_clustering_helper(t_func, T, link_attribute=link_attribute)
 
-    @Cached.method(name="the local in motif clustering coefficients")
+    @Cached.method(name="the local in motif clustering coefficients",
+                   attrs=("_mut_la",))
     def local_inmotif_clustering(self, link_attribute=None):
         """
         For each node, return the clustering coefficient with respect to the
@@ -1967,7 +1972,8 @@ class Network(Cached):
         T = self.indegree() * (self.indegree() - 1)
         return self._motif_clustering_helper(t_func, T, link_attribute=link_attribute)
 
-    @Cached.method(name="the local out motif clustering coefficients")
+    @Cached.method(name="the local out motif clustering coefficients",
+                   attrs=("_mut_la",))
     def local_outmotif_clustering(self, link_attribute=None):
         """
         For each node, return the clustering coefficient with respect to the
@@ -1991,7 +1997,7 @@ class Network(Cached):
         return self._motif_clustering_helper(t_func, T, link_attribute=link_attribute)
 
     @Cached.method(name="the local n.s.i. cycle motif clustering coefficients",
-                   attrs=("_mut_nw",))
+                   attrs=("_mut_nw", "_mut_la"))
     def nsi_local_cyclemotif_clustering(self, link_attribute=None, typical_weight=None):
         """
         For each node, return the nsi clustering coefficient with respect to
@@ -2039,7 +2045,7 @@ class Network(Cached):
             typical_weight=typical_weight, ksum=ksum)
 
     @Cached.method(name="the local n.s.i. mid. motif clustering coefficients",
-                   attrs=("_mut_nw",))
+                   attrs=("_mut_nw", "_mut_la"))
     def nsi_local_midmotif_clustering(self, link_attribute=None, typical_weight=None):
         """
         For each node, return the nsi clustering coefficient with respect to
@@ -2087,7 +2093,7 @@ class Network(Cached):
             typical_weight=typical_weight, ksum=ksum)
 
     @Cached.method(name="the local n.s.i. in motif clustering coefficients",
-                   attrs=("_mut_nw",))
+                   attrs=("_mut_nw", "_mut_la"))
     def nsi_local_inmotif_clustering(self, link_attribute=None, typical_weight=None):
         """
         For each node, return the nsi clustering coefficient with respect to
@@ -2135,7 +2141,7 @@ class Network(Cached):
             typical_weight=typical_weight, ksum=ksum)
 
     @Cached.method(name="the local n.s.i. out motif clustering coefficients",
-                   attrs=("_mut_nw",))
+                   attrs=("_mut_nw", "_mut_la"))
     def nsi_local_outmotif_clustering(self, link_attribute=None, typical_weight=None):
         """
         For each node, return the nsi clustering coefficient with respect to
@@ -2560,7 +2566,7 @@ class Network(Cached):
     #  Measure path lengths
     #
 
-    @Cached.method(name="path lengths")
+    @Cached.method(name="path lengths", attrs=("_mut_la",))
     def path_lengths(self, link_attribute=None):
         """
         For each pair of nodes i,j, return the (weighted) shortest path length

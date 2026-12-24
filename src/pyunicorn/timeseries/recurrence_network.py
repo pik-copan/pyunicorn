@@ -18,6 +18,9 @@ on recurrence plots, including measures of recurrence quantification
 analysis (RQA) and recurrence network analysis.
 """
 
+from typing import Tuple
+from collections.abc import Hashable
+
 # array object and fast numerics
 import numpy as np
 
@@ -143,6 +146,13 @@ class RecurrenceNetwork(RecurrencePlot, Network):
             Network.__init__(self, A, directed=False,
                              node_weights=node_weights,
                              silence_level=silence_level)
+
+    def __cache_state__(self) -> Tuple[Hashable, ...]:
+        # Distances are cached before Network.__init__() is called.
+        if not hasattr(self, "_mut_A"):
+            return RecurrencePlot.__cache_state__(self)
+        return (RecurrencePlot.__cache_state__(self)
+                + Network.__cache_state__(self))
 
     def __str__(self):
         """

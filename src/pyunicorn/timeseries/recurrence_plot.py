@@ -166,8 +166,9 @@ class RecurrencePlot(Cached):
 
         self.N: int = 0
         """The number of state vectors (number of lines and rows) of the RP."""
+        self._mut_R: int = 0
+        """mutation count tracking `self.R`"""
         self.R = None
-        """The recurrence matrix."""
 
         self._mut_embedding: int = 0
         if (self.dim is not None) and (self.tau is not None):
@@ -251,6 +252,18 @@ class RecurrencePlot(Cached):
         self._embedding = to_cy(embedding, DFIELD)
         self.N = self._embedding.shape[0]
         self._mut_embedding += 1
+
+    @property
+    def R(self) -> np.ndarray:
+        """
+        The recurrence matrix.
+        """
+        return self._R
+
+    @R.setter
+    def R(self, recurrence: np.ndarray):
+        self._R = recurrence
+        self._mut_R += 1
 
     #
     #  Service methods
@@ -842,7 +855,7 @@ class RecurrencePlot(Cached):
     #
 
     @Cached.method(attrs=(
-        "metric", "threshold", "missing_values", "sparse_rqa"))
+        "_mut_R", "metric", "threshold", "missing_values", "sparse_rqa"))
     def diagline_dist(self):
         """
         Return the :index:`frequency distribution of diagonal line lengths
@@ -1067,7 +1080,7 @@ class RecurrencePlot(Cached):
     #
 
     @Cached.method(attrs=(
-        "metric", "threshold", "missing_values", "sparse_rqa"))
+        "_mut_R", "metric", "threshold", "missing_values", "sparse_rqa"))
     def vertline_dist(self):
         """
         Return the :index:`frequency distribution of vertical line lengths
