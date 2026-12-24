@@ -20,7 +20,7 @@ import numpy as np
 
 import pytest
 
-from pyunicorn.timeseries import JointRecurrencePlot
+from pyunicorn.timeseries import JointRecurrenceNetwork, JointRecurrencePlot
 from pyunicorn.funcnet import CouplingAnalysis
 
 
@@ -50,3 +50,35 @@ def test_exceptions():
     # provoke error for given lag value too large
     with pytest.raises(ValueError):
         JointRecurrencePlot(ts1, ts1, lag=14)
+
+
+@pytest.mark.parametrize("lag", [-7, 0, 7])
+@pytest.mark.parametrize("thresholds", [
+    {"threshold": (1., 1.)}, {"threshold_std": (.5, .5)},
+    {"recurrence_rate": (.3, .3)}])
+def test_lag(thresholds, lag):
+    """
+    A lagged JRP is the JRP of the overlapping parts of both time series.
+    """
+    n = 50
+    x, y = CouplingAnalysis.test_data()[:n, :2].T
+    jrp = JointRecurrencePlot(x, y, lag=lag, silence_level=2, **thresholds)
+    jr = jrp.recurrence_matrix()
+    assert jr.shape == (jrp.N, jrp.N) == (n - abs(lag), n - abs(lag))
+    assert np.isclose(jrp.recurrence_rate(), jr.mean())
+
+    # all recurrence points are part of exactly one vertical line
+    assert jrp.vertline_dist() @ np.arange(1, jrp.N + 1) == jr.sum()
+    # diagonal lines don't include the main diagonal
+    assert jrp.diagline_dist() @ np.arange(1, jrp.N + 1) == jr.sum() - jrp.N
+
+
+@pytest.mark.parametrize("lag", [-7, 0, 7])
+def test_network_lag(lag):
+    x, y = CouplingAnalysis.test_data()[:50, :2].T
+    jrn = JointRecurrenceNetwork(x, y, lag=lag, threshold=(1., 1.),
+                                 silence_level=2)
+    assert not np.diag(jrn.adjacency).any()
+    adjacency = jrn.adjacency
+    jrn.set_fixed_threshold((1., 1.))
+    assert np.array_equal(jrn.adjacency, adjacency)
