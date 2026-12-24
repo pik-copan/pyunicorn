@@ -142,6 +142,8 @@ class HavlinClimateNetwork(ClimateNetwork):
         :return: the correlation strength and maximum lag matrices.
         """
         N = self.N
+        #  Do not modify the climate data in place
+        anomaly = anomaly.copy()
         self.data.normalize_time_series_array(anomaly)
         anomaly *= self.data.cos_window(anomaly, gamma)
         #  Zero pad windowed data to set the length of each time series to
@@ -166,8 +168,8 @@ class HavlinClimateNetwork(ClimateNetwork):
             #  +max_delay.
             #  Correlation values at negative lag are now stored left of the
             #  correlation values at positive lag.
-            cc_one_to_all = np.concatenate((cc_one_to_all[-max_delay:-1, :],
-                                            cc_one_to_all[0:max_delay, :]))
+            cc_one_to_all = np.concatenate((cc_one_to_all[-max_delay:, :],
+                                            cc_one_to_all[:max_delay + 1, :]))
 
             #  Consider only absolute values
             cc_one_to_all = np.abs(cc_one_to_all)
