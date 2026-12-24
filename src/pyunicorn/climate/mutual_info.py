@@ -96,6 +96,7 @@ class MutualInfoClimateNetwork(ClimateNetwork):
         ClimateNetwork.__init__(self, grid=self.data.grid,
                                 similarity_measure=self._similarity_measure,
                                 threshold=threshold,
+                                link_density=link_density,
                                 non_local=non_local,
                                 directed=False,
                                 node_weight_type=node_weight_type,
@@ -130,7 +131,9 @@ class MutualInfoClimateNetwork(ClimateNetwork):
             print("Calculating mutual information matrix at zero lag from "
                   "anomaly values using cython...")
 
-        #  Normalize anomaly time series to zero mean and unit variance
+        #  Normalize a copy of the anomaly time series to zero mean and unit
+        #  variance
+        anomaly = anomaly.copy()
         self.data.normalize_time_series_array(anomaly)
 
         #  Create local transposed copy of anomaly
@@ -264,7 +267,7 @@ class MutualInfoClimateNetwork(ClimateNetwork):
         """
         return self._weighted_metric(
             "mutual_information",
-            lambda: np.abs(self.mutual_information()),
+            lambda: np.abs(self.similarity_measure()),
             "average_path_length")
 
     def mutual_information_weighted_closeness(self):
@@ -276,7 +279,7 @@ class MutualInfoClimateNetwork(ClimateNetwork):
         """
         return self._weighted_metric(
             "mutual_information",
-            lambda: np.abs(self.mutual_information()),
+            lambda: np.abs(self.similarity_measure()),
             "closeness")
 
     def local_mutual_information_weighted_vulnerability(self):
@@ -288,5 +291,5 @@ class MutualInfoClimateNetwork(ClimateNetwork):
         """
         return self._weighted_metric(
             "mutual_information",
-            lambda: np.abs(self.mutual_information()),
+            lambda: np.abs(self.similarity_measure()),
             "local_vulnerability")
