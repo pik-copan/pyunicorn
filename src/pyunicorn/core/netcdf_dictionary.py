@@ -21,6 +21,8 @@ appropriate Python dictionaries, allowing NetCDF4 compression methods.
 #  Imports
 #
 
+from warnings import warn
+
 import numpy as np
 
 try:
@@ -29,9 +31,9 @@ except ImportError:
     try:
         from netCDF4 import Dataset
     except ImportError:
-        print("pyunicorn: Packages netCDF4 or h5netcdf could not be loaded. "
-              "Some functionality in class NetCDFDictionary might not be "
-              "available!")
+        warn("pyunicorn: The optional packages netCDF4 and h5netcdf could "
+             "not be loaded. Some functionality in class NetCDFDictionary is "
+             "not available.", stacklevel=2)
 
 
 #

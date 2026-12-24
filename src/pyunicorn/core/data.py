@@ -19,6 +19,8 @@ multivariate data and generating time series surrogates.
 
 from typing import Optional
 
+from warnings import warn
+
 import numpy as np
 try:
     from h5netcdf.legacyapi import Dataset
@@ -26,8 +28,9 @@ except ImportError:
     try:
         from netCDF4 import Dataset
     except ImportError:
-        print("pyunicorn: Packages netCDF4 or h5netcdf could not be loaded. "
-              "Some functionality in class Data might not be available!")
+        warn("pyunicorn: The optional packages netCDF4 and h5netcdf could "
+             "not be loaded. Some functionality in class Data is not "
+             "available.", stacklevel=2)
 
 from .geo_grid import GeoGrid
 
