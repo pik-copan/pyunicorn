@@ -23,7 +23,8 @@ import numpy as np
 
 from pyunicorn.core import Data
 from pyunicorn.core._ext.types import NODE, ADJ, DFIELD
-from pyunicorn.timeseries import RecurrencePlot
+from pyunicorn.funcnet import CouplingAnalysis
+from pyunicorn.timeseries import RecurrenceNetwork, RecurrencePlot
 
 
 # -----------------------------------------------------------------------------
@@ -281,3 +282,29 @@ def test_line_dist_entropy(measure: str, exp: float, small_RP_basic):
         return
     res = getattr(small_RP_basic, f"{measure}_entropy")()
     assert np.isclose(res, exp, atol=1e-04)
+
+
+@pytest.mark.parametrize("set_recurrence, old, new", [
+    ("threshold", .1, 1.), ("threshold_std", .1, 1.),
+    ("recurrence_rate", .05, .3), ("local_recurrence_rate", .05, .3)])
+@pytest.mark.parametrize("cls, measures", [
+    (RecurrencePlot, ["determinism", "laminarity", "average_diaglength"]),
+    (RecurrenceNetwork, ["determinism", "laminarity", "degree",
+                         "transitivity", "local_clustering"])])
+def test_measures_after_changed_recurrence(cls, measures, set_recurrence, old,
+                                           new):
+    """
+    RQA and network measures follow a changed recurrence matrix.
+    """
+    ts = CouplingAnalysis.test_data()[:50, 0]
+    changed = cls(ts, silence_level=2, **{set_recurrence: old})
+    for measure in measures:
+        getattr(changed, measure)()
+    getattr(changed, f"set_fixed_{set_recurrence}")(new)
+
+    fresh = cls(ts, silence_level=2, **{set_recurrence: new})
+    assert np.array_equal(changed.recurrence_matrix(),
+                          fresh.recurrence_matrix())
+    for measure in measures:
+        assert np.allclose(getattr(changed, measure)(),
+                           getattr(fresh, measure)()), measure

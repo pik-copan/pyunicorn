@@ -1004,3 +1004,27 @@ def test_msf_synchronizability():
     res = Network.SmallTestNetwork().msf_synchronizability()
     exp = 6.77842586
     assert np.allclose(res, exp)
+
+
+def test_measures_after_changed_link_attribute():
+    """
+    Weighted measures follow a changed link attribute.
+    """
+    measures = ["degree", "path_lengths", "closeness", "average_path_length",
+                "local_cyclemotif_clustering", "local_midmotif_clustering",
+                "local_inmotif_clustering", "local_outmotif_clustering",
+                "nsi_local_cyclemotif_clustering",
+                "nsi_local_midmotif_clustering",
+                "nsi_local_inmotif_clustering",
+                "nsi_local_outmotif_clustering"]
+    weights = np.add.outer(np.arange(6), np.arange(6)) + 1.
+    changed, fresh = (Network.SmallTestNetwork() for _ in range(2))
+
+    changed.set_link_attribute("w", weights)
+    for measure in measures:
+        getattr(changed, measure)("w")
+    changed.set_link_attribute("w", weights ** 2)
+    fresh.set_link_attribute("w", weights ** 2)
+    for measure in measures:
+        assert np.allclose(getattr(changed, measure)("w"),
+                           getattr(fresh, measure)("w")), measure

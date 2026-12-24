@@ -137,3 +137,23 @@ def test_local_correlation_distance_weighted_vulnerability():
         local_correlation_distance_weighted_vulnerability()
     exp = np.array([0.4037, 0.035, -0.1731, -0.081, 0.3121, -0.0533])
     assert np.allclose(res, exp, atol=1e-04)
+
+
+def test_measures_after_changed_threshold():
+    """
+    Network measures follow a changed threshold.
+    """
+    measures = ["degree", "transitivity", "local_clustering", "path_lengths"]
+    changed = ClimateNetwork.SmallTestNetwork()
+    changed.set_threshold(.1)
+    for measure in measures:
+        getattr(changed, measure)()
+    changed.set_threshold(.65)
+
+    fresh = ClimateNetwork(
+        grid=changed.grid, similarity_measure=changed.similarity_measure(),
+        threshold=.65, silence_level=2)
+    assert np.array_equal(changed.adjacency, fresh.adjacency)
+    for measure in measures:
+        assert np.allclose(getattr(changed, measure)(),
+                           getattr(fresh, measure)()), measure
